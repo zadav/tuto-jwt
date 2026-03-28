@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JWT Tuto</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: monospace; background: #0f0f0f; color: #e0e0e0; padding: 2rem; }
+    h1 { color: #7dd3fc; margin-bottom: 2rem; }
+    h2 { color: #a3e635; margin: 1.5rem 0 0.75rem; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .panel { background: #1a1a1a; border: 1px solid #333; border-radius: 6px; padding: 1.25rem; margin-bottom: 1rem; }
+    input {
+      width: 100%; padding: 0.5rem 0.75rem; margin-bottom: 0.5rem;
+      background: #111; border: 1px solid #444; color: #e0e0e0;
+      border-radius: 4px; font-family: monospace;
+    }
+    button {
+      padding: 0.5rem 1.25rem; background: #1d4ed8; color: white;
+      border: none; border-radius: 4px; cursor: pointer; font-family: monospace;
+      margin-right: 0.5rem; margin-top: 0.25rem;
+    }
+    button:hover { background: #2563eb; }
+    button.danger { background: #dc2626; }
+    button.danger:hover { background: #ef4444; }
+    #log {
+      background: #111; border: 1px solid #333; border-radius: 4px;
+      padding: 1rem; min-height: 120px; max-height: 320px; overflow-y: auto;
+      font-size: 0.85rem; line-height: 1.6;
+    }
+    .log-ok { color: #4ade80; }
+    .log-err { color: #f87171; }
+    .log-info { color: #7dd3fc; }
+    .log-token { color: #fbbf24; word-break: break-all; }
+    hr { border-color: #333; margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <h1>JWT — Terrain d'entraînement</h1>
+
+  <div class="panel">
+    <h2>Inscription</h2>
+    <input id="reg-email" type="email" placeholder="email" value="alice@example.com">
+    <input id="reg-password" type="password" placeholder="mot de passe" value="password123">
+    <button onclick="register()">S'inscrire</button>
+  </div>
+
+  <div class="panel">
+    <h2>Connexion</h2>
+    <input id="login-email" type="email" placeholder="email" value="alice@example.com">
+    <input id="login-password" type="password" placeholder="mot de passe" value="password123">
+    <button onclick="login()">Se connecter</button>
+  </div>
+
+  <div class="panel">
+    <h2>Routes protégées</h2>
+    <button onclick="getProfile()">GET /api/profile</button>
+    <button onclick="getSecret()">GET /api/secret</button>
+    <button onclick="refresh()">Refresh token</button>
+    <button class="danger" onclick="logout()">Logout</button>
+  </div>
+
+  <h2>Console</h2>
+  <div id="log"><span class="log-info">En attente...</span></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
