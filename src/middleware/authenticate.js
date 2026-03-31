@@ -4,16 +4,26 @@
 // Ce middleware vérifie que la requête contient un JWT valide
 // dans le header Authorization: Bearer <token>
 
-const jwt = require('jsonwebtoken');
-const { JWT_SECRET } = require('../config');
+const jwt = require("jsonwebtoken");
+const { JWT_SECRET } = require("../config");
 
 function authenticate(req, res, next) {
-  // TODO ÉTAPE 4a : extraire le token du header Authorization
-  // TODO ÉTAPE 4b : vérifier la signature avec jwt.verify()
-  // TODO ÉTAPE 4c : attacher le payload décodé à req.user
-  // TODO ÉTAPE 4d : appeler next() si tout est OK, sinon 401
+  // 4a : extraire le token du header Authorization: Bearer <token>
+  const authHeader = req.headers["authorization"];
+  const token = authHeader && authHeader.split(" ")[1];
 
-  res.status(501).json({ message: 'Middleware à implémenter — ÉTAPE 4' });
+  if (!token) {
+    return res.status(401).json({ error: "Token manquant" });
+  }
+
+  // 4b/4c : vérifier la signature et attacher le payload à req.user
+  try {
+    req.user = jwt.verify(token, JWT_SECRET);
+    next(); // 4d : tout est OK, on passe à la route
+  } catch (err) {
+    // jwt.verify lance une erreur si le token est expiré ou falsifié
+    return res.status(401).json({ error: "Token invalide ou expiré" });
+  }
 }
 
 module.exports = authenticate;

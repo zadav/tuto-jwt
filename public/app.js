@@ -20,16 +20,44 @@ function logToken(label, token) {
   el.scrollTop = el.scrollHeight;
 }
 
-async function api(method, url, body) {
+async function fetchWithAuth(method, url, body) {
   const headers = { 'Content-Type': 'application/json' };
   if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
 
-  const res = await fetch(url, {
+  return fetch(url, {
     method,
     headers,
-    credentials: 'include', // pour envoyer les cookies (refresh token)
+    credentials: 'include',
     body: body ? JSON.stringify(body) : undefined,
   });
+}
+
+async function api(method, url, body) {
+  let res = await fetchWithAuth(method, url, body);
+
+  // Refresh réactif : si 401, on tente un refresh silencieux puis on relance
+  if (res.status === 401) {
+    log('Access token expiré, tentative de refresh...', 'info');
+
+    const refreshRes = await fetch('/api/auth/refresh', {
+      method: 'POST',
+      credentials: 'include',
+    });
+
+    if (!refreshRes.ok) {
+      // Refresh token expiré ou absent → session terminée
+      accessToken = null;
+      log('Session expirée, veuillez vous reconnecter.', 'err');
+      return { status: 401, data: { error: 'Session expirée' } };
+    }
+
+    const { accessToken: newToken } = await refreshRes.json();
+    accessToken = newToken;
+    log('Token renouvelé silencieusement.', 'ok');
+
+    // On relance la requête originale avec le nouveau token
+    res = await fetchWithAuth(method, url, body);
+  }
 
   const data = await res.json();
   return { status: res.status, data };
